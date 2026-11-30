@@ -10023,6 +10023,13 @@ function TestMethodModal({ item, onClose }) {
   const isMobile = useIsMobile();
   if (!item) return null;
   const [pharma, name, form, ident, tlc, purity, purityItems, assay, loi, ash, acidAsh, extract, oil] = item;
+  // 기준값은 원본 데이터를 변경하지 않고 상세정보 화면에서만 소수점 한 자리와 단위를 표시한다.
+  const formatLimit = (value, unit, condition) => {
+    if (value === "" || value == null) return "—";
+    const numericValue = Number(value);
+    const displayValue = Number.isFinite(numericValue) ? numericValue.toFixed(1) : value;
+    return `${displayValue}${unit} ${condition}`;
+  };
   const typeColor = pharma === "KP" ? "#1a4a7a" : "#1a6b3e";
   const typeBg = pharma === "KP" ? "#e6f1fb" : "#e8f5ee";
   // 공정서 생약 페이지(PHARMA_DATA)와 연동: 이 품목의 기원종(기원명/학명)을 함께 보여준다.
@@ -10037,11 +10044,11 @@ function TestMethodModal({ item, onClose }) {
     [t("순도시험", "Purity Test"), purity || "—"],
     [t("순도시험(항목)", "Purity Test (Items)"), purityItems ? purityItemsLabel(purityItems, t) : "—"],
     [t("정량법", "Assay Method"), assay ? assayLabel(assay, t) : "—"],
-    [t("건조감량(%이하)", "Loss on Drying (% or less)"), loi !== "" ? loi : "—"],
-    [t("회분(%이하)", "Ash (% or less)"), ash !== "" ? ash : "—"],
-    [t("산불용성회분(%이하)", "Acid-Insoluble Ash (% or less)"), acidAsh !== "" ? acidAsh : "—"],
+    [t("건조감량(%이하)", "Loss on Drying (% or less)"), formatLimit(loi, "%", "이하")],
+    [t("회분(%이하)", "Ash (% or less)"), formatLimit(ash, "%", "이하")],
+    [t("산불용성회분(%이하)", "Acid-Insoluble Ash (% or less)"), formatLimit(acidAsh, "%", "이하")],
     [t("엑스함량", "Extract Content"), extract || "—"],
-    [t("정유함량(mL이상)", "Essential Oil Content (mL or more)"), oil !== "" ? oil : "—"]
+    [t("정유함량(mL이상)", "Essential Oil Content (mL or more)"), formatLimit(oil, "mL", "이상")]
   ];
   return /*#__PURE__*/React.createElement(Modal, { onClose, maxWidth: 640 },
     React.createElement("div", { style: { padding: isMobile ? "18px 18px 0" : "26px 28px 0" } },
